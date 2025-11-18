@@ -1,0 +1,76 @@
+@startuml
+package "com.labchad.modelo" {
+    class Investigador {
+        - nombre : String
+        - edad : int
+        - cantidadExperimentos : int
+        + getNombre() : String
+        + getEdad() : int
+        + getCantidadExperimentos() : int
+        + incrementarExperimentos() : void
+    }
+
+    abstract class Experimento {
+        # nombre : String
+        # duracionMin : int
+        # exito : boolean
+        + getNombre() : String
+        + getDuracionMin() : int
+        + isExito() : boolean
+        + getTipo() : String
+    }
+
+    class ExperimentoQuimico {
+        - tipoReactivo : String
+        - investigador : Investigador
+    }
+
+    class ExperimentoFisico {
+        - instrumento : String
+        - investigadores : List<Investigador>
+    }
+
+    Experimento <|-- ExperimentoQuimico
+    Experimento <|-- ExperimentoFisico
+    Investigador "1" <-- "1" ExperimentoQuimico : responsable
+    Investigador "1..*" <-- "0..*" ExperimentoFisico : participa
+}
+
+package "com.labchad.servicios" {
+    interface InvestigadorService {
+        + agregarInvestigador(inv : Investigador) : void
+        + buscarPorNombre(nombre : String) : Investigador
+        + obtenerTodos() : List<Investigador>
+        + obtenerInvestigadorMasActivo() : Investigador
+        + exportarCSV(path : String) : void
+    }
+
+    class InvestigadorServiceImpl
+
+    interface ExperimentoService {
+        + registrarExperimento(exp : Experimento) : void
+        + listarExperimentos() : List<Experimento>
+        + contarExitosos() : long
+        + contarFallidos() : long
+        + mayorDuracion() : Experimento
+        + promedioDuracion() : double
+        + porcentajeExito() : double
+    }
+
+    class ExperimentoServiceImpl
+
+    interface ReporteService {
+        + generarReporteBasico() : void
+    }
+
+    class ReporteServiceImpl
+}
+
+InvestigadorService <|.. InvestigadorServiceImpl
+ExperimentoService <|.. ExperimentoServiceImpl
+ReporteService <|.. ReporteServiceImpl
+
+ReporteServiceImpl --> ExperimentoService
+ReporteServiceImpl --> InvestigadorService
+
+@enduml
